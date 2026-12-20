@@ -1,34 +1,390 @@
-name: Build ChandioX APK
 
-on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIBEX - Feel The Vibes</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#1769e8;--dark:#102d62;--bg:#f3f6fc;--white:#fff;--muted:#8490a5}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#17243a}
+button{cursor:pointer;font:inherit}
+header{height:65px;background:white;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 17px;box-shadow:0 2px 12px #0000000c}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{width:42px;height:42px;background:linear-gradient(135deg,#1769e8,#45a4ff);color:white;border-radius:13px;display:grid;place-items:center;font-size:27px;font-weight:900}
+.brand h1{margin:0;color:var(--blue);font-size:24px;letter-spacing:2px}
+.brand small{font-size:9px;letter-spacing:2px;color:#62738f}
+.head-btn{border:0;background:#edf4ff;padding:10px;border-radius:12px;color:var(--blue);font-size:18px}
+.layout{max-width:1250px;margin:auto;display:grid;grid-template-columns:210px minmax(0,650px) 260px;gap:18px;padding:18px 12px 90px}
+.sidebar,.rightbar{position:sticky;top:82px;height:max-content}
+.side-card,.card{background:white;border-radius:15px;padding:15px;margin-bottom:13px;box-shadow:0 2px 12px #102d6209}
+.navitem{width:100%;padding:13px;text-align:left;border:0;background:white;border-radius:10px;color:#52617b;font-weight:600;margin:2px 0}
+.navitem.active,.navitem:hover{background:#edf4ff;color:var(--blue)}
+.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:4px 0 15px}
+h3{font-size:15px;margin:5px 0 12px}
+.muted{font-size:12px;color:var(--muted)}
+.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:11px 16px;font-weight:bold}
+.secondary{background:#edf4ff;color:var(--blue);border:0;border-radius:10px;padding:10px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #e0e6f0;border-radius:10px;margin:6px 0 10px;font:inherit;outline-color:var(--blue)}
+textarea{resize:vertical;min-height:75px}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:42px;height:42px;border-radius:50%;background:#dceaff;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.stories{display:flex;gap:15px;overflow:auto;margin-bottom:13px;padding:5px}
+.story{text-align:center;min-width:62px;font-size:11px}
+.story .avatar{width:58px;height:58px;margin:auto auto 6px;border:3px solid #3283f7}
+.post-img{width:100%;border-radius:12px;max-height:420px;object-fit:cover;margin-top:10px}
+.actions{display:flex;justify-content:space-around;border-top:1px solid #edf0f5;margin-top:13px;padding-top:10px}
+.actions button{background:none;border:0;color:#65758d;font-size:13px}
+.actions button:hover{color:var(--blue)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#edf4ff;border-radius:12px;padding:16px}
+.stat strong{display:block;font-size:24px;color:var(--blue);margin-top:8px}
+.progress{height:8px;background:#e6ebf3;border-radius:20px;overflow:hidden;margin:8px 0 16px}
+.progress span{display:block;height:100%;background:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.product img{width:100%;height:120px;object-fit:cover;border-radius:9px}
+.product{min-width:0}
+.price{color:#087e50;font-weight:bold}
+.bottom{display:none}
+.login-wrap{max-width:400px;margin:50px auto;padding:20px}
+.login-logo{text-align:center;margin-bottom:25px}
+.login-logo h1{font-size:40px;color:var(--blue);margin:5px}
+.login-logo p{letter-spacing:3px;color:#72839b;font-size:11px}
+.notice{background:#fff6df;color:#745719;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}
+.hidden{display:none!important}
+.reel{background:#101b32;color:white;border-radius:14px;padding:35px;text-align:center;margin-bottom:12px}
+@media(max-width:900px){.layout{grid-template-columns:180px minmax(0,1fr)}.rightbar{display:none}}
+@media(max-width:600px){
+ .layout{display:block;padding:12px 10px 90px}
+ .sidebar,.rightbar{display:none}
+ .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;z-index:30;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px #0001}
+ .bottom button{border:0;background:none;color:#738097;font-size:10px;flex:1;padding:5px 1px}
+ .bottom button span{display:block;font-size:21px;margin-bottom:3px}
+ .bottom button.active{color:var(--blue)}
+ header{padding:0 12px}
+}
+</style>
+</head>
+<body>
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+<!-- LOGIN -->
+<section id="login" class="login-wrap">
+ <div class="login-logo">
+  <div class="brand-icon" style="margin:auto;width:65px;height:65px;font-size:40px">V</div>
+  <h1>VIBEX</h1>
+  <p>FEEL THE VIBES</p>
+  <small>CONNECT • SHARE • CREATE • EARN</small>
+ </div>
+ <div class="card">
+  <h2>Welcome to VIBEX</h2>
+  <p class="muted">Sign in to continue</p>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button class="primary" style="width:100%" onclick="loginDemo()">Login</button>
+  <p class="muted" style="text-align:center">Demo access only. Real account authentication requires Firebase.</p>
+ </div>
+</section>
 
-    steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
+<div id="app" class="hidden">
+<header>
+ <div class="brand">
+  <div class="brand-icon">V</div>
+  <div><h1>VIBEX</h1><small>FEEL THE VIBES</small></div>
+ </div>
+ <div style="display:flex;gap:8px">
+  <button class="head-btn" onclick="show('notifications')">♧</button>
+  <button class="head-btn" onclick="show('messages')">✉</button>
+  <button class="head-btn" onclick="show('settings')">⚙</button>
+ </div>
+</header>
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
+<div class="layout">
+<!-- LEFT SIDEBAR -->
+<aside class="sidebar">
+ <div class="side-card">
+  <div class="profile"><div class="avatar">👤</div><div><b id="sideName">VIBEX User</b><div class="muted">Your profile</div></div></div>
+ </div>
+ <div class="side-card">
+  <button class="navitem active" onclick="show('home',this)">🏠 Home</button>
+  <button class="navitem" onclick="show('reels',this)">🎬 Reels</button>
+  <button class="navitem" onclick="show('market',this)">🛍 Marketplace</button>
+  <button class="navitem" onclick="show('messages',this)">💬 Messenger</button>
+  <button class="navitem" onclick="show('dashboard',this)">📊 Dashboard</button>
+  <button class="navitem" onclick="show('wallet',this)">💰 Wallet</button>
+  <button class="navitem" onclick="show('profile',this)">👤 Profile</button>
+  <button class="navitem" onclick="show('admin',this)">🛡 Admin</button>
+  <button class="navitem" onclick="show('settings',this)">⚙ Settings</button>
+ </div>
+</aside>
 
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v4
+<!-- MAIN CONTENT -->
+<main>
 
-    - name: Force Build APK
-      run: |
-        gradle :app:assembleDebug || gradle assembleDebug || gradle assemble
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="stories">
+  <div class="story"><div class="avatar" onclick="document.getElementById('storyFile').click()">＋</div>Your Story</div>
+  <div class="story"><div class="avatar">👨</div>Ali</div>
+  <div class="story"><div class="avatar">👩</div>Sara</div>
+  <div class="story"><div class="avatar">🧔</div>Ahmed</div>
+  <div class="story"><div class="avatar">👳</div>Usman</div>
+ </div>
+ <input type="file" id="storyFile" accept="image/*,video/*" hidden onchange="alert('Story preview is a demo; permanent stories need Firebase.')">
+ <div class="card">
+  <h3>Create a Post</h3>
+  <textarea id="postText" placeholder="What's on your mind?"></textarea>
+  <input type="file" id="postFile" accept="image/*,video/*">
+  <button class="primary" onclick="addPost()">＋ Publish Post</button>
+ </div>
+ <div id="feed">
+  <div class="card">
+   <div class="profile"><div class="avatar">💙</div><div><b>VIBEX Official</b><div class="muted">Public · Welcome</div></div></div>
+   <p>Welcome to VIBEX! Connect, Share, Create and Earn. 💙</p>
+   <div class="actions"><button onclick="like(this)">♡ Like 0</button><button onclick="comment()">💬 Comment</button><button onclick="share()">↗ Share</button></div>
+  </div>
+ </div>
+</section>
 
-    - name: Upload APK Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ChandioX-Debug-APK
-        path: "**/build/outputs/apk/**/*.apk"
+<!-- REELS -->
+<section class="page" id="reels">
+ <h2>🎬 VIBEX Reels</h2>
+ <div class="card">
+  <h3>Create Reel</h3>
+  <input type="file" id="reelFile" accept="video/*">
+  <button class="primary" onclick="addReel()">Upload Reel</button>
+ </div>
+ <div id="reelList"><div class="reel"><h2>Feel The Vibes</h2><p>Discover amazing videos</p>🎬</div></div>
+</section>
+
+<!-- MARKETPLACE -->
+<section class="page" id="market">
+ <h2>🛍 Marketplace</h2>
+ <div class="card">
+  <h3>Sell Your Product</h3>
+  <input id="pname" placeholder="Product Name">
+  <input id="pprice" type="number" placeholder="Price">
+  <select id="pcat"><option>Electronics</option><option>Mobile</option><option>Clothes</option><option>Vehicles</option><option>Home</option><option>Other</option></select>
+  <input id="plocation" placeholder="City">
+  <textarea id="pdesc" placeholder="Product details"></textarea>
+  <input id="pfile" type="file" accept="image/*">
+  <button class="primary" onclick="addProduct()">＋ Publish Product</button>
+ </div>
+ <input id="search" placeholder="🔍 Search products" oninput="searchProducts()">
+ <div class="grid" id="products"></div>
+</section>
+
+<!-- MESSENGER -->
+<section class="page" id="messages">
+ <h2>💬 Messenger</h2>
+ <div class="card">
+  <div class="profile"><div class="avatar">👨</div><div><b>VIBEX Chat</b><div class="muted">Demo conversation</div></div></div>
+  <div id="chatbox" style="background:#f1f5fa;padding:12px;min-height:180px;margin:15px 0;border-radius:10px"></div>
+  <input id="msg" placeholder="Write a message">
+  <button class="primary" onclick="sendMessage()">Send ➤</button>
+  <button class="secondary" onclick="alert('Voice messages require Firebase Storage.')">🎤 Voice</button>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="page" id="dashboard">
+ <h2>📊 Professional Dashboard</h2>
+ <div class="stats">
+  <div class="stat">Followers<strong>0</strong></div>
+  <div class="stat">Views<strong>0</strong></div>
+  <div class="stat">Watch Time<strong>0 min</strong></div>
+  <div class="stat">Likes<strong>0</strong></div>
+ </div>
+ <div class="card" style="margin-top:13px">
+  <h3>Monetization Requirements</h3>
+  <p>Valid Referrals: 0 / 10</p><div class="progress"><span style="width:0%"></span></div>
+  <p>Watch Time: 0 / 1,000 Minutes</p><div class="progress"><span style="width:0%"></span></div>
+  <p>Video Views: 0 / 10,000</p><div class="progress"><span style="width:0%"></span></div>
+  <p>Followers: 0 / 500</p><div class="progress"><span style="width:0%"></span></div>
+  <button class="primary" onclick="alert('Real eligibility verification requires backend.')">Apply for Monetization</button>
+ </div>
+ <div class="card"><h3>Referral Program</h3><p>Your code: <b>VIBEX-DEMO</b></p><button class="primary" onclick="share()">Invite Friends</button></div>
+</section>
+
+<!-- WALLET -->
+<section class="page" id="wallet">
+ <h2>💰 VIBEX Wallet</h2>
+ <div class="card" style="background:linear-gradient(130deg,#1769e8,#102d62);color:white">
+  <p>Available Balance</p><h1>$0.00</h1><small style="color:#dceaff">Demo balance · Not real funds</small>
+ </div>
+ <div class="card">
+  <h3>Withdrawal Methods</h3>
+  <p>🇵🇰 JazzCash</p><p>🇵🇰 Easypaisa</p><p>💵 USDT</p>
+  <div class="notice">Minimum withdrawal $100. KYC becomes available at $100. Approval may take up to 15 days. Identity verification requirements must be disclosed before earning.</div>
+  <button class="primary" onclick="alert('Real withdrawals require verified revenue, KYC and a secure payment backend.')">Request Withdrawal</button>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <h2>👤 My Profile</h2>
+ <div class="card" style="text-align:center">
+  <div class="avatar" style="width:85px;height:85px;margin:auto;font-size:38px">👤</div>
+  <h2 id="profileName">VIBEX User</h2>
+  <p class="muted">@vibexuser</p>
+  <input id="newName" placeholder="Enter your name">
+  <button class="primary" onclick="updateName()">Update Profile</button>
+ </div>
+ <div class="card"><h3>My Activity</h3><p>Posts: 0</p><p>Followers: 0</p><p>Following: 0</p></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="page" id="notifications">
+ <h2>🔔 Notifications</h2>
+ <div class="card">Welcome to VIBEX! 💙</div>
+</section>
+
+<!-- ADMIN -->
+<section class="page" id="admin">
+ <h2>🛡 Admin Dashboard</h2>
+ <div class="notice">This is a design preview, not a secure admin panel. Real admin access must be restricted on the server.</div>
+ <div class="card">
+  <h3>Platform Management</h3>
+  <p>👥 Manage Users</p><p>🎬 Manage Posts & Videos</p><p>🚩 Review Reports</p>
+  <p>✅ Verify Referrals</p><p>💰 Approve Monetization</p><p>💳 Review Withdrawals</p>
+  <p>📢 Manage Advertisements</p>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+ <h2>⚙ Settings</h2>
+ <div class="card">
+  <h3>Account & Privacy</h3>
+  <p>🔒 Privacy Settings</p><p>📧 Email Verification</p>
+  <p>🔑 Password Reset</p><p>🚫 Blocked Accounts</p>
+  <button class="secondary" onclick="alert('Connect Firebase to activate these settings.')">Account Security</button>
+ </div>
+ <div class="card">
+  <h3>Community Guidelines</h3>
+  <p class="muted">No fake accounts, fraudulent views, bots, illegal content or pornography. Respect privacy and other users.</p>
+  <h3>Copyright Policy</h3>
+  <p class="muted">Upload content you own or are authorized to use. Copyright complaints can lead to content removal.</p>
+  <h3>Privacy Policy</h3>
+  <p class="muted">Personal data must be protected. Account deletion and data controls must be available in the live service.</p>
+ </div>
+ <button class="primary" onclick="logout()">Logout</button>
+</section>
+
+</main>
+
+<!-- RIGHT SIDEBAR -->
+<aside class="rightbar">
+ <div class="side-card"><h3>About VIBEX</h3><p class="muted">Connect • Share • Create • Earn</p></div>
+ <div class="side-card"><h3>Trending</h3><p>#VIBEX</p><p>#Reels</p><p>#Community</p></div>
+ <div class="side-card"><h3>Community</h3><p class="muted">Be kind. Share responsibly.</p></div>
+</aside>
+</div>
+
+<nav class="bottom">
+ <button class="active" onclick="show('home',this)"><span>🏠</span>Home</button>
+ <button onclick="show('reels',this)"><span>🎬</span>Reels</button>
+ <button onclick="show('market',this)"><span>🛍</span>Market</button>
+ <button onclick="show('messages',this)"><span>💬</span>Chat</button>
+ <button onclick="show('profile',this)"><span>👤</span>Profile</button>
+</nav>
+</div>
+
+<script>
+function loginDemo(){
+ let email=document.getElementById('email').value.trim();
+ let pass=document.getElementById('password').value;
+ if(!email||!pass){alert('Enter email and password');return}
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+}
+function logout(){
+ document.getElementById('app').classList.add('hidden');
+ document.getElementById('login').classList.remove('hidden');
+}
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.navitem,.bottom button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ else document.querySelectorAll('[onclick*="show(\''+id+'\'"]').forEach(b=>b.classList.add('active'));
+ window.scrollTo(0,0);
+}
+function like(btn){
+ let n=Number(btn.dataset.n||0)+1;
+ btn.dataset.n=n;btn.textContent='♥ Like '+n;
+}
+function comment(){
+ let t=prompt('Write a comment');
+ if(t)alert('Demo comment: '+t);
+}
+function share(){
+ if(navigator.share)navigator.share({title:'VIBEX',text:'Join VIBEX - Feel The Vibes'});
+ else alert('Invite your friends to VIBEX!');
+}
+function addPost(){
+ let t=document.getElementById('postText').value.trim();
+ let f=document.getElementById('postFile').files[0];
+ if(!t&&!f)return alert('Write a post or select a file');
+ let c=document.createElement('div');c.className='card';
+ let h=document.createElement('p');h.textContent=t;c.appendChild(h);
+ if(f){
+  let u=URL.createObjectURL(f);
+  if(f.type.startsWith('image/')){
+   let img=document.createElement('img');img.src=u;img.className='post-img';c.appendChild(img);
+  }else if(f.type.startsWith('video/')){
+   let v=document.createElement('video');v.src=u;v.controls=true;v.className='post-img';c.appendChild(v);
+  }
+ }
+ let a=document.createElement('div');a.className='actions';
+ a.innerHTML='<button>♡ Like 0</button><button>💬 Comment</button><button>↗ Share</button>';
+ a.children[0].onclick=function(){like(this)};
+ a.children[1].onclick=comment;a.children[2].onclick=share;
+ c.appendChild(a);document.getElementById('feed').prepend(c);
+ document.getElementById('postText').value='';
+ document.getElementById('postFile').value='';
+}
+function addReel(){
+ let f=document.getElementById('reelFile').files[0];
+ if(!f||!f.type.startsWith('video/'))return alert('Select a video');
+ let v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;
+ v.style.cssText='width:100%;border-radius:12px;margin-bottom:12px';
+ document.getElementById('reelList').prepend(v);
+}
+function addProduct(){
+ let name=document.getElementById('pname').value.trim();
+ let price=document.getElementById('pprice').value;
+ let file=document.getElementById('pfile').files[0];
+ if(!name||!price)return alert('Enter product name and price');
+ let c=document.createElement('div');c.className='card product';
+ if(file){let img=document.createElement('img');img.src=URL.createObjectURL(file);c.appendChild(img)}
+ let d=document.createElement('div');
+ let h=document.createElement('b');h.textContent=name;
+ let p=document.createElement('p');p.className='price';p.textContent='$'+price;
+ let loc=document.createElement('p');loc.className='muted';loc.textContent=document.getElementById('pcat').value+' · '+document.getElementById('plocation').value;
+ let desc=document.createElement('p');desc.textContent=document.getElementById('pdesc').value;
+ let b=document.createElement('button');b.className='secondary';b.textContent='Chat Seller';b.onclick=()=>alert('Seller chat needs backend');
+ d.append(h,p,loc,desc,b);c.appendChild(d);
+ document.getElementById('products').prepend(c);
+ ['pname','pprice','plocation','pdesc','pfile'].forEach(id=>document.getElementById(id).value='');
+}
+function searchProducts(){
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('#products .product').forEach(p=>p.style.display=p.innerText.toLowerCase().includes(q)?'flex':'none');
+}
+function sendMessage(){
+ let i=document.getElementById('msg'),t=i.value.trim();
+ if(!t)return;
+ let p=document.createElement('p');p.style.textAlign='right';p.textContent='You: '+t;
+ document.getElementById('chatbox').appendChild(p);i.value='';
+}
+function updateName(){
+ let n=document.getElementById('newName').value.trim();
+ if(!n)return alert('Enter a name');
+ document.getElementById('profileName').textContent=n;
+ document.getElementById('sideName').textContent=n;
+}
+</script>
+</body>
+</html>
